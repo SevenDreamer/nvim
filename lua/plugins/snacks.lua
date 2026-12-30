@@ -8,12 +8,12 @@ return {
       preset = {
         header = "N E O V I M",
         keys = {
-          { key = "n", desc = "新建文件", action = ":enew" },
-          { key = "e", desc = "浏览文件", action = ":edit ." },
-          { key = "r", desc = "最近文件", action = ":browse oldfiles" },
-          { key = "c", desc = "编辑配置", action = ":edit $MYVIMRC" },
-          { key = "l", desc = "插件管理", action = ":Lazy" },
-          { key = "q", desc = "退出", action = ":qa" },
+          { icon = " ", key = "n", desc = "新建文件", action = ":enew" },
+          { icon = " ", key = "e", desc = "浏览文件", action = ":edit ." },
+          { icon = " ", key = "r", desc = "最近文件", action = ":browse oldfiles" },
+          { icon = " ", key = "c", desc = "编辑配置", action = ":edit $MYVIMRC" },
+          { icon = "󰒲 ", key = "l", desc = "插件管理", action = ":Lazy" },
+          { icon = " ", key = "q", desc = "退出", action = ":qa" },
         },
       },
       sections = {

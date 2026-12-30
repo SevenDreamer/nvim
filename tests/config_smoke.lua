@@ -74,6 +74,9 @@ local function main()
     local max_width = 0
     for _, line in ipairs(lines) do max_width = math.max(max_width, vim.api.nvim_strwidth(line)) end
     assert(contents():find("插件管理", 1, true), "中文菜单丢失")
+    for _, icon in ipairs({ "", "", "", "", "󰒲", "" }) do
+      assert(contents():find(icon, 1, true), "首页菜单图标丢失：" .. icon)
+    end
     assert(max_width <= win.width and #lines <= win.height, "首页溢出：" .. size[1] .. "x" .. size[2])
     if size[1] == 150 then assert(#dashboard.panes == 2 and has_art(), "宽屏双栏失败") end
     if size[1] == 80 then assert(#dashboard.panes == 1 and has_art(), "窄屏单栏失败") end
