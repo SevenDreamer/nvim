@@ -15,8 +15,17 @@ return {
       theme = "auto",
       component_separators = { left = "|", right = "|" },
       section_separators = { left = "", right = "" },
-      disabled_filetypes = { statusline = { "snacks_dashboard" }, winbar = {} },
+      disabled_filetypes = { statusline = { "snacks_dashboard", "personal_panel_preview" }, winbar = {} },
       globalstatus = false,
+    },
+    -- 顶部 Tabline 预览：左侧文件缓冲区，右侧 Vim 标签页。
+    tabline = {
+      lualine_a = { { "buffers", mode = 0, show_filename_only = true,
+        show_modified_status = true, max_length = function() return math.floor(vim.o.columns * 0.65) end,
+        filetype_names = { snacks_dashboard = "首页" },
+        symbols = { modified = " ●", alternate_file = "", directory = "" } } },
+      lualine_y = { { "tabs", mode = 0, max_length = function() return math.floor(vim.o.columns * 0.18) end } },
+      lualine_z = { require("config.panels").component("left"), require("config.panels").component("bottom"), require("config.panels").component("right") },
     },
     sections = {
       lualine_a = { { "mode", fmt = mode_title } },

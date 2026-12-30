@@ -125,3 +125,8 @@ jobs:
         run: |
           nvim --headless init.lua "+lua dofile('tests/ai_ui_smoke.lua')"
           if ($LASTEXITCODE -ne 0) { throw 'AI 工作台浮窗校验失败' }
+
+      - name: 验收面板开关与快捷键
+        run: |
+          nvim --headless init.lua "+lua dofile('tests/panels_smoke.lua')"
+          if ($LASTEXITCODE -ne 0) { throw '面板布局与快捷键校验失败' }

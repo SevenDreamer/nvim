@@ -1,7 +1,7 @@
 -- 实际按空格验证现代提示窗、默认延迟、图标、帮助与自适应列数。
 local api = vim.api
 local widths = { { 120, 3 }, { 48, 2 }, { 34, 1 } }
-local labels = { "浏览当前目录", "保存文件", "退出窗口", "测试甲", "测试乙", "测试丙" }
+local labels = { "浏览当前目录", "保存文件", "退出窗口", "面板", "测试甲", "测试乙" }
 
 local function finish(ok, err)
   if not ok then print(err); vim.cmd("cquit 1")
@@ -19,6 +19,7 @@ local function check_popup(columns, expected)
       if text:find("浏览当前目录", 1, true) and text:find("保存文件", 1, true) and text:find("退出窗口", 1, true) then
         found = true
         for _, label in ipairs(labels) do assert(text:find(label, 1, true), "标签丢失：" .. label) end
+        assert(text:find("", 1, true), "面板分组缺少总布局图标")
         assert(vim.inspect(cfg.title):find("󱁐", 1, true), "标题缺少空格键图标")
         assert(cfg.border and #cfg.border == 8, "提示窗口缺少圆角边框")
         assert(cfg.width + 2 <= columns, "提示窗口溢出")
@@ -61,10 +62,10 @@ vim.defer_fn(function()
     assert(vim.fn.maparg("<Space>e", "n"):lower() == "<cmd>edit .<cr>")
     assert(vim.fn.maparg("<Space>w", "n"):lower() == "<cmd>write<cr>")
     assert(vim.fn.maparg("<Space>q", "n"):lower() == "<cmd>quit<cr>")
-    -- 仅在测试进程添加三个模拟快捷键，用于验证三列规则；不改用户配置。
+    -- 仅在测试进程添加两个模拟快捷键，与面板分组一起验证三列规则。
     vim.keymap.set("n", "<leader>a", function() end, { desc = "测试甲" })
     vim.keymap.set("n", "<leader>b", function() end, { desc = "测试乙" })
-    vim.keymap.set("n", "<leader>c", function() end, { desc = "测试丙" })
+    assert(vim.fn.maparg("<Space>pl", "n", false, true).desc == "左侧边栏")
   end)
   if not ok then finish(false, err); return end
   vim.defer_fn(function() run(1) end, 100)
