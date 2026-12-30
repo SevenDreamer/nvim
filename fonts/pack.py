@@ -15,8 +15,13 @@ for key in ("family_name", "weight_mapping", "line_height", "use_hinted", "featu
 assert actual["ligature"] == config["enable_ligature"]
 for section in ("nerd_font", "cn"):
     for key, value in config[section].items():
-        if key != "enable":
-            assert actual[section][key] == value, f"实际配置不符: {section}.{key}"
+        if key == "enable":
+            continue
+        expected = value
+        if section == "cn" and key == "scale_factor":
+            # 官方构建将单一缩放倍率归一化成 [x, y]，数值不变。
+            expected = [value, value] if isinstance(value, (int, float)) else value
+        assert actual[section][key] == expected, f"实际配置不符: {section}.{key}"
 
 fonts = sorted((upstream / "fonts" / "NF-CN").glob("*.ttf"))
 styles = ["Thin", "ExtraLight", "Light", "Regular", "Medium", "SemiBold", "Bold", "ExtraBold"]
