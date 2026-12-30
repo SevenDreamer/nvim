@@ -7,8 +7,8 @@ local api = vim.api
 local function define_highlights()
   local bg = api.nvim_get_hl(0, { name = "NormalFloat", link = false }).bg
   local light = vim.o.background == "light"
-  api.nvim_set_hl(0, "AIWorkspaceBorder", { fg = light and "#426ca9" or "#8aa9ef", bg = bg, ctermfg = light and 25 or 111 })
-  api.nvim_set_hl(0, "AIWorkspaceTitle", { fg = light and "#365580" or "#b8c8ef", bg = bg, bold = true, ctermfg = light and 25 or 153 })
+  api.nvim_set_hl(0, "AIWorkspaceBorder", { fg = light and "#315d99" or "#a5c5ff", bg = bg, bold = true, ctermfg = light and 25 or 153 })
+  api.nvim_set_hl(0, "AIWorkspaceTitle", { fg = light and "#365580" or "#cdd6f4", bg = bg, bold = true, ctermfg = light and 25 or 153 })
 end
 
 local function pane(title, text, editable, footer)
@@ -16,7 +16,7 @@ local function pane(title, text, editable, footer)
     show = false, border = "rounded", title = " " .. title .. " ",
     text = text, footer = footer, backdrop = false,
     bo = { buftype = "nofile", swapfile = false, bufhidden = "wipe" },
-    wo = { wrap = true, linebreak = true, number = false, relativenumber = false, signcolumn = "no",
+    wo = { wrap = true, linebreak = true, number = false, relativenumber = false, signcolumn = "yes:1",
       winhighlight = "Normal:NormalFloat,NormalNC:NormalFloat,FloatBorder:AIWorkspaceBorder,FloatTitle:AIWorkspaceTitle,FloatFooter:AIWorkspaceTitle" },
     on_buf = function(win)
       vim.bo[win.buf].modifiable = editable or false
@@ -61,7 +61,7 @@ function M.open()
     "",
     "此处尚未连接 CodeCompanion 或任何模型。",
   }, false)
-  state.wins.prompt = pane("输入消息", { "" }, true, " Ctrl-s · 提交预览  Tab · 切换  q · 退出 ")
+  state.wins.prompt = pane("输入消息", { "" }, true, " Ctrl-s 提交 · q 退出 ")
   if wide then
     state.wins.settings = pane("模型设置", {
       "模式：普通对话",
@@ -72,13 +72,13 @@ function M.open()
     state.wins.sessions = pane("历史会话", {
       "󰭻 当前预览",
       "",
-      "（会话示例，未接模型）",
+      "未接入模型",
     }, false)
   end
 
   local left = { box = "vertical", width = wide and 0.68 or 0,
     { win = "chat" },
-    { win = "prompt", height = 5 },
+    { win = "prompt", height = 2 },
   }
   local box = { box = "horizontal", position = "float", width = 0.88, height = 0.82,
     backdrop = 60, border = "none", left,
