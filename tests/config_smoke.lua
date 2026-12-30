@@ -26,7 +26,9 @@ local function main()
   end
   assert(count == vim.tbl_count(lock), "插件数量与锁文件不一致")
   assert(Snacks.config.dashboard.enabled, "未开启首页")
-  for _, key in ipairs({ "picker", "explorer", "indent", "notifier", "terminal", "scroll", "input" }) do
+  assert(Snacks.config.picker.enabled, "未开启快速搜索")
+  assert(Snacks.config.explorer.enabled and not Snacks.config.explorer.replace_netrw, "资源管理器应开启但不替换原生目录浏览")
+  for _, key in ipairs({ "indent", "notifier", "terminal", "scroll", "input" }) do
     assert(not Snacks.config[key].enabled, "额外模块被开启：" .. key)
   end
 

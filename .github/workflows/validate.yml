@@ -137,3 +137,28 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw '普通退出校验失败' }
           nvim --headless -n init.lua --cmd "let g:panels_quit_force=1" "+lua dofile('tests/panels_quit_smoke.lua')"
           if ($LASTEXITCODE -ne 0) { throw '强制退出校验失败' }
+
+      - name: 验收保留的模糊文件搜索模块
+        run: |
+          nvim --headless -n init.lua "+lua dofile('tests/quick_open_smoke.lua')"
+          if ($LASTEXITCODE -ne 0) { throw '快速文件与行号跳转校验失败' }
+
+      - name: 验收指定行快捷键
+        run: |
+          nvim --headless -n lua/config/keymaps.lua "+lua dofile('tests/goto_line_smoke.lua')"
+          if ($LASTEXITCODE -ne 0) { throw '指定行跳转校验失败' }
+
+      - name: 验收顶部文件标签过滤
+        run: |
+          nvim --headless -n init.lua "+lua dofile('tests/editor_buffers_smoke.lua')"
+          if ($LASTEXITCODE -ne 0) { throw '顶部文件标签过滤校验失败' }
+
+      - name: 验收文件资源管理器
+        run: |
+          nvim --headless -n init.lua "+lua dofile('tests/explorer_smoke.lua')"
+          if ($LASTEXITCODE -ne 0) { throw '资源管理器校验失败' }
+
+      - name: 验收资源管理器界面布局
+        run: |
+          nvim --headless -n init.lua "+lua dofile('tests/explorer_layout_smoke.lua')"
+          if ($LASTEXITCODE -ne 0) { throw '资源管理器界面布局校验失败' }

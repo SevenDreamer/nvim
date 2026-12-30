@@ -24,6 +24,19 @@ vim.defer_fn(function()
     assert(line:find(selected_icon, 1, true), "状态栏未显示当前文件的图标")
     assert(vim.tbl_contains(lualine.get_config().options.disabled_filetypes.statusline, "snacks_dashboard"),
       "首页状态栏应禁用")
+    local function check_cursor_number()
+      assert(vim.wo.number and vim.wo.relativenumber and vim.wo.cursorline and vim.wo.cursorlineopt == "number", "应仅高亮当前行号")
+      local function fg(name) return vim.api.nvim_get_hl(0, {name=name, link=false}).fg end
+      local hl = vim.api.nvim_get_hl(0, {name="CursorLineNr", link=false})
+      assert(hl.fg == (fg("Title") or fg("Identifier") or fg("Normal")) and hl.fg ~= fg("LineNr") and hl.bold and not hl.bg,
+        "当前行号应使用主题强调色而非整行背景")
+      print("当前行号：" .. vim.g.colors_name .. " " .. string.format("#%06x", hl.fg))
+    end
+    check_cursor_number()
+    vim.cmd.colorscheme("habamax")
+    check_cursor_number()
+    vim.cmd.colorscheme("catppuccin-mocha")
+    check_cursor_number()
     print("Lualine 状态栏渲染通过")
   end)
   if not ok then print(err); vim.cmd("cquit 1") else vim.cmd("qa!") end

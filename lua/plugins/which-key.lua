@@ -26,6 +26,8 @@ return {
     icons = { mappings = true, separator = "→", keys = { Space = "󱁐 " } },
     -- 仅设置图标，不改变快捷键已有的动作。
     spec = {
+      { "<leader>g", group = "跳转", icon = { icon = "", hl = "Title" } },
+      { "<leader>gl", desc = "跳转到行", icon = { icon = "", hl = "Title" } },
       { "<leader>p", group = "面板", icon = { icon = "", hl = "Title" } },
       { "<leader>pl", desc = "左侧边栏", icon = function() return require("config.panels").icon("left") end },
       { "<leader>pr", desc = "右侧边栏", icon = function() return require("config.panels").icon("right") end },

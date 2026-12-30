@@ -1,4 +1,4 @@
--- 面板占位原型：仅管理左右和底部窗口，不接入具体业务。
+-- 管理左右和底部窗口；左侧接入文件资源管理器。
 local M = {}
 local api = vim.api
 
@@ -27,6 +27,18 @@ end
 
 function M.toggle(side)
   local spec = assert(panels[side], "未知面板")
+  if side == "left" then
+    local explorer = require("config.explorer")
+    if explorer.current() then
+      explorer.close()
+    elseif vim.o.columns < 45 then
+      vim.notify("窗口太小，无法展开" .. spec.title, vim.log.levels.WARN)
+    else
+      explorer.open(math.max(12, math.min(28, math.floor(vim.o.columns * 0.22))))
+    end
+    require("lualine").refresh({ place = { "tabline" }, force = true })
+    return
+  end
   local win = find(side)
   if win then
     api.nvim_win_close(win, false)
@@ -44,7 +56,7 @@ function M.toggle(side)
     if side == "bottom" then
       -- 底栏跟随中央编辑窗口，而不是占用左右侧栏的宽度。
       local editor = api.nvim_get_current_win()
-      if vim.w[editor].personal_panel_side then
+      if vim.w[editor].personal_panel_side or api.nvim_win_get_config(editor).relative ~= "" then
         for _, candidate in ipairs(api.nvim_tabpage_list_wins(0)) do
           if not vim.w[candidate].personal_panel_side and api.nvim_win_get_config(candidate).relative == "" then
             editor = candidate
@@ -122,7 +134,15 @@ api.nvim_create_autocmd("QuitPre", {
       end
     end
     if #opened == 0 then return end
-    for _, panel in ipairs(opened) do api.nvim_win_close(panel.win, false) end
+    for _, panel in ipairs(opened) do
+      if panel.side == "left" then
+        if not require("config.explorer").close() and api.nvim_win_is_valid(panel.win) then
+          api.nvim_win_close(panel.win, false)
+        end
+      else
+        api.nvim_win_close(panel.win, false)
+      end
+    end
     -- 若退出被未保存检查拒绝，则恢复原面板及尺寸；成功退出不执行恢复。
     vim.schedule(function()
       if not api.nvim_win_is_valid(editor) or api.nvim_get_current_tabpage() ~= tab

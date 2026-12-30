@@ -15,11 +15,9 @@ local function run()
   local editor = a.nvim_get_current_win()
   open_all()
   -- 从侧栏执行 :q 只关闭侧栏，不关闭编辑器。
-  for _, w in ipairs(a.nvim_tabpage_list_wins(0)) do
-    if vim.w[w].personal_panel_side == "left" then a.nvim_set_current_win(w); break end
-  end
+  require("config.explorer").current():focus("list")
   vim.cmd.quit()
-  assert(not p.is_open("left") and a.nvim_win_is_valid(editor) and p.is_open("right"))
+  assert(vim.wait(2000, function() return not p.is_open("left") end, 20) and a.nvim_win_is_valid(editor) and p.is_open("right"))
   a.nvim_set_current_win(editor)
   open_all()
   -- 有其他普通编辑器时，只关闭当前分屏，保留面板。

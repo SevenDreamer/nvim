@@ -8,6 +8,8 @@ return {
     end, { desc = "AI 工作台界面预览" })
   end,
   opts = {
+    picker = { enabled = true, ui_select = false },
+    explorer = { enabled = true, replace_netrw = false },
     dashboard = {
       enabled = true,
       preset = {
