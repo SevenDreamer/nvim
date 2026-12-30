@@ -1,1 +1,3 @@
 * text=auto eol=lf
+fonts/maple-mono.json text eol=lf
+fonts/install.sh text eol=lf

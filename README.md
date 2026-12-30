@@ -40,6 +40,22 @@
 vim.g.pokemon_auto_install = false
 ```
 
+
+### 自定义 Maple Mono 字体（可选）
+
+`fonts/maple-mono.json` 保存自定义字形与 Nerd Font 3.4.0、中文参数。字体与 Neovim 配置分离：GitHub Actions 固定使用 Maple Mono v7.9 源码构建、检查中文等宽与图标、打包全部字重，并按配置 SHA-256 发布独立 Release。构建不触发 Neovim 启动安装，不需要在每台设备装 Python。
+
+首次安装（从仓库根目录运行）：
+
+- Windows PowerShell：`& .\fonts\install.ps1`
+- macOS / Linux：`bash fonts/install.sh`
+
+脚本校验 ZIP 和各字体 SHA-256、只在用户目录安装；已安装同版本则跳过，不覆盖其他同名版本。
+终端中选择字体族 `Maple Mono NF CN`（WezTerm：`config.font = wezterm.font("Maple Mono NF CN")`），重开终端生效。
+配置变更后重新构建；卸载旧同名字体再安装新版本。未安装字体时 Neovim 仍可正常运行。
+
+字形与字体本身仍遵循 SIL OFL 1.1；字体发行包附官方授权、作者信息和实际构建配置，仓库其余配置代码保留 MIT。
+
 ## 首页快捷键
 
 | 按键 | 功能 |
