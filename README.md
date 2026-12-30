@@ -9,6 +9,14 @@
 - 可选的随机宝可梦彩色字符图案。
 - 保留原生 Neovim 编辑体验，不默认开启其他 Snacks 模块。
 
+## 目录结构
+
+- init.lua：配置加载入口。
+- lua/config/options.lua：编辑器选项与默认配色。
+- lua/config/keymaps.lua：Leader 与全局快捷键。
+- lua/config/lazy.lua：插件管理。
+- lua/plugins/：按功能拆分的插件配置。
+
 ## 安装
 
 需要 Neovim 0.13、Git。推荐安装 ripgrep 和 fd。

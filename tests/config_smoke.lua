@@ -1,6 +1,15 @@
 -- 在完整配置启动后检查插件锁定、自动安装、中文首页和动态布局。
 local function main()
   assert(vim.v.errmsg == "", "启动错误：" .. vim.v.errmsg)
+  assert(package.loaded["config.options"] and package.loaded["config.keymaps"], "基础配置模块未加载")
+  assert(vim.g.mapleader == " " and vim.g.maplocalleader == ",", "Leader 键改变")
+  assert(vim.o.number and vim.o.relativenumber and vim.o.termguicolors)
+  assert(vim.o.ignorecase and vim.o.smartcase and vim.o.splitright and vim.o.splitbelow)
+  assert(vim.o.expandtab and vim.o.shiftwidth == 4 and vim.o.tabstop == 4)
+  assert(vim.o.clipboard == "unnamedplus" and vim.g.colors_name == "habamax")
+  for lhs, rhs in pairs({ ["<Space>e"] = "<cmd>edit .<cr>", ["<Space>w"] = "<cmd>write<cr>", ["<Space>q"] = "<cmd>quit<cr>" }) do
+    assert(vim.fn.maparg(lhs, "n"):lower() == rhs, "快捷键改变：" .. lhs)
+  end
   local config = require("lazy.core.config")
   local lockpath = vim.env.NVIM_CI_LOCKFILE or vim.fn.stdpath("config") .. "/lazy-lock.json"
   local lock = vim.json.decode(table.concat(vim.fn.readfile(lockpath), "\n"))
