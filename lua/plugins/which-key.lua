@@ -6,7 +6,7 @@ return {
     preset = "modern",
     delay = 200,
     triggers = { { "<leader>", mode = "n" } },
-    icons = { mappings = false, keys = { Space = "空格 " } },
+    icons = { mappings = true, keys = { Space = "空格 " } },
     show_help = false,
     plugins = {
       marks = false,

@@ -10,6 +10,7 @@ vim.defer_fn(function()
       return package.loaded["which-key.config"] and require("which-key.config").loaded
     end, 50), "which-key 未加载")
     assert(vim.bo.filetype == "lua", "应在普通文件中测试")
+    assert(require("which-key.config").icons.mappings and MiniIcons, "Which-key 图标未接入")
     assert(vim.fn.maparg("<Space>e", "n"):lower() == "<cmd>edit .<cr>")
     assert(vim.fn.maparg("<Space>w", "n"):lower() == "<cmd>write<cr>")
     assert(vim.fn.maparg("<Space>q", "n"):lower() == "<cmd>quit<cr>")

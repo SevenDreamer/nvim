@@ -9,7 +9,8 @@
 - 可选的随机宝可梦彩色字符图案。
 - 保留原生 Neovim 编辑体验，不默认开启其他 Snacks 模块。
 - Which-key：普通模式按空格 Leader 自动显示当前快捷键及中文说明。
-- Lualine：精简状态栏，显示英文首字母大写的编辑模式、Git 分支、文件与光标位置，不强制图标依赖。
+- Lualine：精简状态栏，显示英文首字母大写的编辑模式、Git 分支、文件与光标位置。
+- Mini.icons：统一文件与其他图标，兼容 web-devicons 接口；终端需支持 Nerd Font 字形（WezTerm 自带 Symbols Nerd Font Mono 回退字体）。
 
 ## 目录结构
 

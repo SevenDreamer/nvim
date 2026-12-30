@@ -16,7 +16,12 @@ vim.defer_fn(function()
     assert(line:find("init.lua", 1, true), "文件名未显示")
     assert(line:find("lua", 1, true), "文件类型未显示")
     assert(line:find("1:") or line:match("%d+:%d+"), "光标位置未显示")
-    assert(not lualine.get_config().options.icons_enabled, "不应开启图标依赖")
+    assert(lualine.get_config().options.icons_enabled, "图标未启用")
+    local icon, hl = MiniIcons.get("filetype", "lua")
+    local compatible = require("nvim-web-devicons").get_icon_by_filetype("lua", { default = true })
+    assert(icon ~= "" and hl ~= "" and compatible == icon, "图标兼容接口失效")
+    local selected_icon = require("nvim-web-devicons").get_icon(vim.fn.expand("%:t")) or compatible
+    assert(line:find(selected_icon, 1, true), "状态栏未显示当前文件的图标")
     assert(vim.tbl_contains(lualine.get_config().options.disabled_filetypes.statusline, "snacks_dashboard"),
       "首页状态栏应禁用")
     print("Lualine 状态栏渲染通过")
