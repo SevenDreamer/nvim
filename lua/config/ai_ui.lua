@@ -3,12 +3,21 @@ local M = {}
 local current
 local api = vim.api
 
+-- habamax 的默认 FloatBorder 前景与背景相同；只为 AI 面板设置清晰边框。
+local function define_highlights()
+  local bg = api.nvim_get_hl(0, { name = "NormalFloat", link = false }).bg
+  local light = vim.o.background == "light"
+  api.nvim_set_hl(0, "AIWorkspaceBorder", { fg = light and "#426ca9" or "#8aa9ef", bg = bg, ctermfg = light and 25 or 111 })
+  api.nvim_set_hl(0, "AIWorkspaceTitle", { fg = light and "#365580" or "#b8c8ef", bg = bg, bold = true, ctermfg = light and 25 or 153 })
+end
+
 local function pane(title, text, editable, footer)
   return Snacks.win({
     show = false, border = "rounded", title = " " .. title .. " ",
     text = text, footer = footer, backdrop = false,
     bo = { buftype = "nofile", swapfile = false, bufhidden = "wipe" },
-    wo = { wrap = true, linebreak = true, number = false, relativenumber = false, signcolumn = "no" },
+    wo = { wrap = true, linebreak = true, number = false, relativenumber = false, signcolumn = "no",
+      winhighlight = "Normal:NormalFloat,NormalNC:NormalFloat,FloatBorder:AIWorkspaceBorder,FloatTitle:AIWorkspaceTitle,FloatFooter:AIWorkspaceTitle" },
     on_buf = function(win)
       vim.bo[win.buf].modifiable = editable or false
     end,
@@ -41,6 +50,7 @@ function M.open()
     vim.notify("请增大窗口后打开 AI 工作台", vim.log.levels.WARN)
     return
   end
+  define_highlights()
   local origin = api.nvim_get_current_win()
   local wide = vim.o.columns >= 70 and vim.o.lines >= 20
   local state = { origin = origin, wins = {} }

@@ -11,6 +11,10 @@ local function main()
   assert(vim.tbl_count(state.wins) == 4, "宽屏应显示四区")
   for name, w in pairs(state.wins) do
     assert(w:valid() and api.nvim_win_get_config(w.win).relative ~= "", "区域不是浮窗：" .. name)
+    assert(vim.wo[w.win].winhighlight:find("FloatBorder:AIWorkspaceBorder", 1, true), "边框未绑定独立高亮")
+    local border = api.nvim_get_hl(0, { name = "AIWorkspaceBorder", link = false })
+    assert(border.fg and border.fg ~= border.bg, "边框前景和背景不应相同")
+    assert(#api.nvim_win_get_config(w.win).border == 8, "浮窗缺少完整四边边框")
     assert(vim.bo[w.buf].buftype == "nofile", "不得使用项目文件缓冲区")
   end
   assert(api.nvim_get_current_win() == state.wins.prompt.win, "默认焦点未进入输入区")
