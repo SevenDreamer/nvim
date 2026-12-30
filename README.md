@@ -19,11 +19,15 @@
 
 ### 可选：宝可梦首页
 
-配置不会自动下载或执行未安装的外部程序。
+首次打开首页时，如果本机尚未安装该工具，会在后台检测 Windows、macOS 或 Linux 与 CPU 架构，下载官方 [pokemon-go-colorscripts v0.3.1](https://github.com/scottmckendry/pokemon-go-colorscripts/releases/tag/v0.3.1) 对应发布包，校验固定 SHA-256 后只解包可执行文件，安装到 Neovim 数据目录的 tools/pokemon-go-colorscripts-v0.3.1/。不会改动系统 PATH。
 
-Windows 用户可从 [pokemon-go-colorscripts v0.3.1](https://github.com/scottmckendry/pokemon-go-colorscripts/releases/tag/v0.3.1) 下载适合系统架构的官方 ZIP，校验发布页 SHA-256 后，将 pokemon-go-colorscripts.exe 放到 Neovim 数据目录下的 tools/pokemon-go-colorscripts-v0.3.1/。数据目录可通过 :echo stdpath("data") 查看。也可以安装该工具并加入 PATH。
+安装成功后自动刷新首页。缺少 curl、tar 或系统 SHA-256 工具、网络失败、校验不通过、不支持的平台时，仍能正常使用中文首页；下次启动会重试。已经安装在 PATH 上的版本也可以直接使用。
 
-macOS / Linux 用户可选择官网发布的对应平台程序并加入 PATH。没有安装该工具时，首页依旧正常工作。
+如不想自动安装，请在 init.lua 中加载插件管理之前设置：
+
+```lua
+vim.g.pokemon_auto_install = false
+```
 
 ## 首页快捷键
 
@@ -35,6 +39,10 @@ macOS / Linux 用户可选择官网发布的对应平台程序并加入 PATH。�
 | c | 编辑配置 |
 | l | 插件管理 |
 | q | 退出 |
+
+## 测试
+
+在仓库目录运行 `nvim --headless -u NONE -l tests/pokemon_install.lua`，检查平台匹配和 SHA-256 校验逻辑。需要实际下载验证时，设置环境变量 NVIM_POKEMON_TEST_DOWNLOAD=1；测试使用独立临时目录。
 
 ## 许可证
 

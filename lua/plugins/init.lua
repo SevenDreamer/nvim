@@ -1,2 +1,2 @@
--- Add only the plugins we actually need.
+-- 只添加实际需要的插件。
 return {}

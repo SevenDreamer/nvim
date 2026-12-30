@@ -31,7 +31,7 @@ return {
 
           local split = can_split()
           local single_width = math.max(1, math.min(60, w - 2))
-          -- On small windows keep the menu usable and switch to a smaller sprite.
+          -- 小窗口优先保证菜单可用，并切换到更小的图案。
           if not split and (not aw or aw > single_width or ah + 10 > h) then
             art, aw, ah = pokemon.section(true)
             split = can_split()

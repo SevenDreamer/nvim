@@ -1,4 +1,4 @@
--- Plugin manager only. Add plugins as small Lua specs under lua/plugins.
+-- 仅负责插件管理；新增插件在 lua/plugins 下按功能拆分。
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.uv.fs_stat(lazypath) then
   local output = vim.fn.system({
@@ -6,7 +6,7 @@ if not vim.uv.fs_stat(lazypath) then
     "https://github.com/folke/lazy.nvim.git", lazypath,
   })
   if vim.v.shell_error ~= 0 then
-    vim.notify("lazy.nvim installation failed: " .. output, vim.log.levels.ERROR)
+    vim.notify("lazy.nvim 安装失败：" .. output, vim.log.levels.ERROR)
     return
   end
 end

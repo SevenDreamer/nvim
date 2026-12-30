@@ -1,14 +1,11 @@
--- Render the colorscript's ANSI truecolor output as native dashboard highlights.
--- This avoids Windows ConPTY output capture issues.
+-- 将宝可梦工具的 ANSI 真彩色字符转换为首页原生高亮。
+-- 避免 Windows ConPTY 捕获输出的兼容性问题。
 local M = {}
 local sprites = {}
 
 function M.section(compact)
-  local exe = vim.fn.stdpath("data") .. "/tools/pokemon-go-colorscripts-v0.3.1/pokemon-go-colorscripts.exe"
-  if vim.fn.executable(exe) ~= 1 then
-    exe = vim.fn.exepath("pokemon-go-colorscripts")
-    if exe == "" then return {} end
-  end
+  local exe = require("config.pokemon_install").resolve()
+  if not exe then return {} end
   local key = compact and "compact" or "full"
   local sprite = sprites[key]
   if not sprite then
