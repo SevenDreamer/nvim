@@ -14,7 +14,7 @@ local checksums = {
   },
   darwin = {
     amd64 = "f88871117cfbf967adeeb046793de161bee5588c6bd7eba6d2ceadcbb6d833fe",
-    arm64 = "d1b4d35d33590854aa01f0b2ea5da6bee7b1676fdfe4a1b1e997e433e8635dc0",
+    arm64 = "d1b4d35d33590854aa01f0b2ea5da6bee7b1676fdfe4a4b1e997e433e8635dc0",
   },
   linux = {
     amd64 = "0b8934ed246144c56c23b90be95e6f5db7cfe3ed0b04b62ccfae79829f2fbeb4",

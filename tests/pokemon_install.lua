@@ -12,10 +12,17 @@ local cases = {
   { "Linux", "x86_64", "linux_amd64.tar.gz" },
   { "Linux", "i686", "linux_386.tar.gz" },
 }
+-- 直接与官方校验清单对照，防止固定哈希录入错误。
+local manifest = {}
+for _, line in ipairs(vim.fn.readfile("tests/fixtures/pokemon-checksums-v0.3.1.txt")) do
+  local checksum, filename = line:match("^(%x+)%s+(.+)$")
+  if checksum and filename then manifest[filename] = checksum end
+end
 for _, c in ipairs(cases) do
   local asset = assert(installer.asset(c[1], c[2]))
   assert(asset.filename:sub(-#c[3]) == c[3])
   assert(#asset.sha256 == 64 and asset.sha256:match("^%x+$"))
+  assert(asset.sha256 == manifest[asset.filename], "官方清单校验值不一致：" .. asset.filename)
   assert(asset.url:match("^https://github%.com/scottmckendry/pokemon%-go%-colorscripts/releases/download/v0%.3%.1/"))
 end
 assert(installer.asset("FreeBSD", "amd64") == nil)
