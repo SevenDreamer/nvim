@@ -10,7 +10,9 @@ vim.defer_fn(function()
       winid = vim.api.nvim_get_current_win(), maxwidth = 120,
     }).str
     print("状态栏：" .. line)
-    assert(line:find("普通", 1, true), "普通模式未汉化")
+    assert(line:find("Normal", 1, true), "模式名称未使用英文首字母大写")
+    local fmt = lualine.get_config().sections.lualine_a[1].fmt
+    assert(fmt("INSERT") == "Insert" and fmt("VISUAL") == "Visual" and fmt("V-LINE") == "V-Line")
     assert(line:find("init.lua", 1, true), "文件名未显示")
     assert(line:find("lua", 1, true), "文件类型未显示")
     assert(line:find("1:") or line:match("%d+:%d+"), "光标位置未显示")

@@ -1,15 +1,10 @@
 -- 精简状态栏：只显示日常编辑需要的信息，首页不显示状态栏。
-local modes = {
-  NORMAL = "普通",
-  INSERT = "插入",
-  VISUAL = "可视",
-  ["V-LINE"] = "行选",
-  ["V-BLOCK"] = "块选",
-  REPLACE = "替换",
-  COMMAND = "命令",
-  TERMINAL = "终端",
-  SELECT = "选择",
-}
+-- 模式名称使用英文首字母大写，如 Normal、Insert、Visual、V-Line。
+local function mode_title(mode)
+  return (mode:lower():gsub("(%a)(%a*)", function(first, rest)
+    return first:upper() .. rest
+  end))
+end
 
 return {
   "nvim-lualine/lualine.nvim",
@@ -24,7 +19,7 @@ return {
       globalstatus = false,
     },
     sections = {
-      lualine_a = { { "mode", fmt = function(mode) return modes[mode] or mode end } },
+      lualine_a = { { "mode", fmt = mode_title } },
       lualine_b = { "branch" },
       lualine_c = { { "filename", path = 1, symbols = { modified = "[已修改]", readonly = "[只读]", unnamed = "[无文件名]", newfile = "[新文件]" } } },
       lualine_x = { "filetype" },
