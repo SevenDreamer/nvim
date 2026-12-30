@@ -6,7 +6,11 @@ local function main()
   assert(vim.o.number and vim.o.relativenumber and vim.o.termguicolors)
   assert(vim.o.ignorecase and vim.o.smartcase and vim.o.splitright and vim.o.splitbelow)
   assert(vim.o.expandtab and vim.o.shiftwidth == 4 and vim.o.tabstop == 4)
-  assert(vim.o.clipboard == "unnamedplus" and vim.g.colors_name == "habamax")
+  assert(vim.o.clipboard == "unnamedplus" and vim.g.colors_name == "catppuccin-mocha")
+  local palette = require("catppuccin.palettes").get_palette("mocha")
+  assert(vim.api.nvim_get_hl(0, {name = "Normal", link = false}).bg == tonumber(palette.base:sub(2), 16), "主题背景不符")
+  local border = vim.api.nvim_get_hl(0, {name = "FloatBorder", link = false})
+  assert(border.fg and border.fg ~= border.bg, "主题浮窗边框不可见")
   for lhs, rhs in pairs({ ["<Space>e"] = "<cmd>edit .<cr>", ["<Space>w"] = "<cmd>write<cr>", ["<Space>q"] = "<cmd>quit<cr>" }) do
     assert(vim.fn.maparg(lhs, "n"):lower() == rhs, "快捷键改变：" .. lhs)
   end

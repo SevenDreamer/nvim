@@ -17,5 +17,5 @@ require("lazy").setup({
   change_detection = { notify = false },
   local_spec = false,
   rocks = { enabled = false },
-  install = { colorscheme = { "habamax" } },
+  install = { colorscheme = { "catppuccin-mocha", "habamax" } },
 })

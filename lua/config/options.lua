@@ -17,4 +17,5 @@ if vim.fn.executable("rg") == 1 then
   vim.opt.grepformat = "%f:%l:%c:%m"
 end
 
+-- 插件尚未安装时使用内置备用主题；正式主题由 theme.lua 高优先级加载。
 vim.cmd.colorscheme("habamax")

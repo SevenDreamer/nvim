@@ -12,6 +12,10 @@
 - Lualine：精简状态栏，显示英文首字母大写的编辑模式、Git 分支、文件与光标位置。
 - Mini.icons：统一文件与其他图标，兼容 web-devicons 接口；终端需支持 Nerd Font 字形（WezTerm 自带 Symbols Nerd Font Mono 回退字体）。
 
+## 主题
+
+默认使用 Catppuccin Mocha（固定 v2.0.0），与 Snacks、Which-key、Mini.icons 和 Lualine 配色适配。临时试用其他已安装主题可执行 :colorscheme habamax，返回默认执行 :colorscheme catppuccin-mocha。主题管理器在路线图中，暂未实现。
+
 ## 目录结构
 
 - init.lua：配置加载入口。
