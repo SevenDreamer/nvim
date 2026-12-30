@@ -110,3 +110,8 @@ jobs:
         run: |
           nvim --headless init.lua "+lua if vim.bo.filetype ~= 'lua' or vim.v.errmsg ~= '' then vim.cmd('cquit 1') else print('普通文件打开通过') end" "+qa!"
           if ($LASTEXITCODE -ne 0) { throw '普通文件打开失败' }
+
+      - name: 验收 Leader 快捷键提示
+        run: |
+          nvim --headless init.lua "+lua dofile('tests/which_key_smoke.lua')"
+          if ($LASTEXITCODE -ne 0) { throw '快捷键提示验收失败' }

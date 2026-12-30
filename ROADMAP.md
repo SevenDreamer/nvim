@@ -6,6 +6,7 @@
 
 - [x] Windows 基础配置，统一使用 Lua 与中文注释。
 - [x] lazy.nvim 与插件版本锁文件。
+- [x] Which-key 的空格 Leader 快捷键提示。
 - [x] Snacks.dashboard 中文首页，宝可梦随机像素图、响应式布局。
 - [x] 宝可梦工具跨平台自动安装、官方发布包 SHA-256 校验和失败降级。
 - [x] GitHub 开源仓库、MIT 许可、README 与 AGENTS.md。
