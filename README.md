@@ -40,7 +40,9 @@ vim.g.pokemon_auto_install = false
 | l | 插件管理 |
 | q | 退出 |
 
-## 测试
+## 路线图与测试
+
+未来方向见 [ROADMAP.md](ROADMAP.md)。每次提交和 Pull Request 触发 [跨平台校验流水线](https://github.com/SevenDreamer/nvim/actions/workflows/validate.yml)。
 
 在仓库目录运行 `nvim --headless -u NONE -l tests/pokemon_install.lua`，检查平台匹配和 SHA-256 校验逻辑。需要实际下载验证时，设置环境变量 NVIM_POKEMON_TEST_DOWNLOAD=1；测试使用独立临时目录。
 

@@ -1,0 +1,112 @@
+name: Neovim CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: 验收 (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            archive: nvim-linux-x86_64.tar.gz
+            directory: nvim-linux-x86_64
+            sha256: c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0
+          - os: macos-15
+            archive: nvim-macos-arm64.tar.gz
+            directory: nvim-macos-arm64
+            sha256: e7370c530d093f0e3091fb49a0251f541bfa2dcadc09f39acc78521e0f011c47
+          - os: windows-2025
+            archive: nvim-win64.zip
+            directory: nvim-win64
+            sha256: 9d740f043722c2c400d36d8ca3fd2e56b8b4438c2dc52e4070111a91194537b8
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: 检出配置
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: 安装并校验 Neovim 0.13.0
+        env:
+          NVIM_ARCHIVE: ${{ matrix.archive }}
+          NVIM_DIRECTORY: ${{ matrix.directory }}
+          NVIM_SHA256: ${{ matrix.sha256 }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = Join-Path $env:RUNNER_TEMP $env:NVIM_ARCHIVE
+          $url = 'https://github.com/neovim/neovim/releases/download/v0.13.0/' + $env:NVIM_ARCHIVE
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          if ((Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash.ToLower() -ne $env:NVIM_SHA256) {
+            throw 'Neovim 发布包校验失败'
+          }
+          if ($IsWindows) {
+            Expand-Archive -LiteralPath $archive -DestinationPath $env:RUNNER_TEMP
+          } else {
+            tar -xf $archive -C $env:RUNNER_TEMP
+            if ($LASTEXITCODE -ne 0) { throw '解包失败' }
+          }
+          $bin = Join-Path (Join-Path $env:RUNNER_TEMP $env:NVIM_DIRECTORY) 'bin'
+          Add-Content -LiteralPath $env:GITHUB_PATH -Value $bin -Encoding utf8
+
+      - name: 平台匹配与校验逻辑
+        run: |
+          nvim --version
+          nvim --headless -u NONE -l tests/pokemon_install.lua
+          if ($LASTEXITCODE -ne 0) { throw '安装器单元测试失败' }
+
+      - name: 创建独立 Neovim 配置和数据目录
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'nvim-ci'
+          $configHome = Join-Path $root 'config'
+          $config = Join-Path $configHome 'nvim'
+          New-Item -ItemType Directory -Force -Path $config | Out-Null
+          Copy-Item -LiteralPath 'init.lua','lazy-lock.json' -Destination $config
+          Copy-Item -LiteralPath 'lua' -Destination $config -Recurse
+          $vars = @{
+            XDG_CONFIG_HOME = $configHome
+            XDG_DATA_HOME = (Join-Path $root 'data')
+            XDG_STATE_HOME = (Join-Path $root 'state')
+            XDG_CACHE_HOME = (Join-Path $root 'cache')
+            NVIM_APPNAME = 'nvim'
+            NVIM_CI_LOCKFILE = (Join-Path $env:GITHUB_WORKSPACE 'lazy-lock.json')
+            NVIM_CI_FRESH = '1'
+          }
+          foreach ($key in $vars.Keys) {
+            Add-Content -LiteralPath $env:GITHUB_ENV -Value "$key=$($vars[$key])" -Encoding utf8
+          }
+
+      - name: 安装插件并恢复锁定版本
+        run: |
+          nvim --headless --cmd "let g:pokemon_auto_install=0" "+qa!"
+          if ($LASTEXITCODE -ne 0) { throw '首次启动失败' }
+          $config = Join-Path $env:XDG_CONFIG_HOME 'nvim'
+          Copy-Item -LiteralPath $env:NVIM_CI_LOCKFILE -Destination (Join-Path $config 'lazy-lock.json') -Force
+          nvim --headless --cmd "let g:pokemon_auto_install=0" "+Lazy! restore" "+qa!"
+          if ($LASTEXITCODE -ne 0) { throw '插件恢复失败' }
+
+      - name: 验收首页与真实自动安装
+        run: |
+          nvim --headless "+lua dofile('tests/config_smoke.lua')"
+          if ($LASTEXITCODE -ne 0) { throw '完整配置验收失败' }
+
+      - name: 验收普通文件打开
+        run: |
+          nvim --headless init.lua "+lua if vim.bo.filetype ~= 'lua' or vim.v.errmsg ~= '' then vim.cmd('cquit 1') else print('普通文件打开通过') end" "+qa!"
+          if ($LASTEXITCODE -ne 0) { throw '普通文件打开失败' }
