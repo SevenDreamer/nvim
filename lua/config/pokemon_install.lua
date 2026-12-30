@@ -112,8 +112,8 @@ function M.install(root, callback)
   end
 
   run({ curl, "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
-    "--proto-redir", "=https", "--connect-timeout", "15", "--max-time", "120",
-    "--output", archive, asset.url }, 125000, function(download)
+    "--proto-redir", "=https", "--connect-timeout", "15", "--max-time", "360",
+    "--output", archive, asset.url }, 365000, function(download)
     if download.code ~= 0 then finish(nil, "下载失败"); return end
     local args = vim.list_extend(vim.deepcopy(hash_args), { archive })
     if asset.os == "windows" then table.insert(args, "SHA256") end

@@ -36,14 +36,21 @@ if vim.env.NVIM_POKEMON_TEST_DOWNLOAD == "1" then
   vim.g.pokemon_auto_install = false
   assert(installer.resolve() == nil and not vim.uv.fs_stat(root), "禁用自动安装未生效")
   vim.g.pokemon_auto_install = true
-  local updated = false
+  local updated, failure = false, nil
+  local original_notify = vim.notify
+  vim.notify = function(message, level, opts)
+    if level == vim.log.levels.WARN then failure = message end
+    original_notify(message, level, opts)
+  end
   vim.api.nvim_create_autocmd("User", {
     pattern = "SnacksDashboardUpdate",
     callback = function() updated = true end,
   })
   assert(installer.resolve() == nil, "首次启动必须异步返回")
   assert(installer.resolve() == nil, "安装中应继续显示普通首页")
-  assert(vim.wait(200000, function() return updated end, 100), "下载安装或首页刷新超时")
+  assert(vim.wait(430000, function() return updated or failure ~= nil end, 100), "下载安装或首页刷新超时")
+  vim.notify = original_notify
+  assert(updated, failure or "首页刷新失败")
   local path = assert(installer.resolve())
   assert(path == installer.path(root))
   assert(vim.fn.executable(path) == 1)
