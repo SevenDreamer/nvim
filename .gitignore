@@ -1,0 +1,8 @@
+# Local editor artifacts and secrets
+*.swp
+*.swo
+*.bak
+*.log
+.env
+.env.*
+local.lua
