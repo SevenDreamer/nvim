@@ -67,6 +67,12 @@ vim.g.pokemon_auto_install = false
 | l | 插件管理 |
 | q | 退出 |
 
+
+## AI 工作台界面预览
+
+运行 `:AIWorkspace` 打开/关闭基于 Snacks.win 和 Snacks.layout 的本地界面原型。宽屏显示对话、输入、模型设置、会话列表；狭窄窗口重新打开时显示对话和输入。Tab/Shift-Tab 切换区域；输入区 Ctrl-s（或普通模式 Enter）提交本地预览；普通模式 q/Esc 关闭并恢复之前的窗口。
+当前没有连接任何模型，不读取项目文件、不发送请求、不存储聊天。模型设置和会话列表仅为界面示例。未额外引入 UI 插件。
+
 ## 路线图与测试
 
 未来方向见 [ROADMAP.md](ROADMAP.md)。每次提交和 Pull Request 触发 [跨平台校验流水线](https://github.com/SevenDreamer/nvim/actions/workflows/validate.yml)。

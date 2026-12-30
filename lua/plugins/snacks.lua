@@ -2,6 +2,11 @@ return {
   "folke/snacks.nvim",
   priority = 1000,
   lazy = false,
+  init = function()
+    vim.api.nvim_create_user_command("AIWorkspace", function()
+      require("config.ai_ui").toggle()
+    end, { desc = "AI 工作台界面预览" })
+  end,
   opts = {
     dashboard = {
       enabled = true,

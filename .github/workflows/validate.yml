@@ -120,3 +120,8 @@ jobs:
         run: |
           nvim --headless init.lua "+lua dofile('tests/statusline_smoke.lua')"
           if ($LASTEXITCODE -ne 0) { throw '状态栏验收失败' }
+
+      - name: 验收 AI 工作台的浮窗原型
+        run: |
+          nvim --headless init.lua "+lua dofile('tests/ai_ui_smoke.lua')"
+          if ($LASTEXITCODE -ne 0) { throw 'AI 工作台浮窗校验失败' }
