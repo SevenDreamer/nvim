@@ -115,3 +115,8 @@ jobs:
         run: |
           nvim --headless init.lua "+lua dofile('tests/which_key_smoke.lua')"
           if ($LASTEXITCODE -ne 0) { throw '快捷键提示验收失败' }
+
+      - name: 验收 Lualine 状态栏
+        run: |
+          nvim --headless init.lua "+lua dofile('tests/statusline_smoke.lua')"
+          if ($LASTEXITCODE -ne 0) { throw '状态栏验收失败' }
