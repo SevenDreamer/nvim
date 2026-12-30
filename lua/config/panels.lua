@@ -100,4 +100,45 @@ function M.component(side)
   }
 end
 
+-- 最后一个普通编辑窗口执行 :q/:wq 时，布局占位窗不应阻止退出。
+-- 仍交给 Neovim 执行原始退出命令及未保存文件检查。
+api.nvim_create_autocmd("QuitPre", {
+  group = api.nvim_create_augroup("PersonalPanelQuit", { clear = true }),
+  callback = function()
+    local editor = api.nvim_get_current_win()
+    local tab = api.nvim_get_current_tabpage()
+    if vim.w[editor].personal_panel_side or api.nvim_win_get_config(editor).relative ~= "" then return end
+    local opened = {}
+    for _, win in ipairs(api.nvim_tabpage_list_wins(tab)) do
+      local side = vim.w[win].personal_panel_side
+      if side then
+        opened[#opened + 1] = {
+          side = side,
+          win = win,
+          size = side == "bottom" and api.nvim_win_get_height(win) or api.nvim_win_get_width(win),
+        }
+      elseif win ~= editor and api.nvim_win_get_config(win).relative == "" then
+        return -- 还有普通编辑窗口，保留布局。
+      end
+    end
+    if #opened == 0 then return end
+    for _, panel in ipairs(opened) do api.nvim_win_close(panel.win, false) end
+    -- 若退出被未保存检查拒绝，则恢复原面板及尺寸；成功退出不执行恢复。
+    vim.schedule(function()
+      if not api.nvim_win_is_valid(editor) or api.nvim_get_current_tabpage() ~= tab
+        or api.nvim_get_current_win() ~= editor then return end
+      for _, panel in ipairs(opened) do
+        if not find(panel.side) then
+          M.toggle(panel.side)
+          local win = find(panel.side)
+          if win then
+            if panel.side == "bottom" then api.nvim_win_set_height(win, panel.size)
+            else api.nvim_win_set_width(win, panel.size) end
+          end
+        end
+      end
+    end)
+  end,
+})
+
 return M

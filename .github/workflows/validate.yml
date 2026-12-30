@@ -130,3 +130,10 @@ jobs:
         run: |
           nvim --headless init.lua "+lua dofile('tests/panels_smoke.lua')"
           if ($LASTEXITCODE -ne 0) { throw '面板布局与快捷键校验失败' }
+
+      - name: 验收面板退出与未保存保护
+        run: |
+          nvim --headless -n init.lua "+lua dofile('tests/panels_quit_smoke.lua')"
+          if ($LASTEXITCODE -ne 0) { throw '普通退出校验失败' }
+          nvim --headless -n init.lua --cmd "let g:panels_quit_force=1" "+lua dofile('tests/panels_quit_smoke.lua')"
+          if ($LASTEXITCODE -ne 0) { throw '强制退出校验失败' }
