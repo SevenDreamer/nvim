@@ -3,6 +3,7 @@
 local Base = require("lualine.components.buffers")
 local M = Base:extend()
 local api = vim.api
+local windows = require("ui.workspace.windows")
 
 local function is_editor_buffer(buf)
   if not api.nvim_buf_is_valid(buf) then return false end
@@ -11,12 +12,7 @@ local function is_editor_buffer(buf)
 end
 
 local function editor_win()
-  local wins = { api.nvim_get_current_win(), vim.fn.win_getid(vim.fn.winnr("#")) }
-  vim.list_extend(wins, api.nvim_tabpage_list_wins(0))
-  for _, win in ipairs(wins) do
-    if api.nvim_win_is_valid(win) and api.nvim_win_get_config(win).relative == ""
-      and is_editor_buffer(api.nvim_win_get_buf(win)) then return win end
-  end
+  return windows.editor(function(win) return is_editor_buffer(api.nvim_win_get_buf(win)) end)
 end
 
 local function candidates()

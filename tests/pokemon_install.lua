@@ -1,7 +1,7 @@
 -- 使用 nvim --headless -u NONE -l tests/pokemon_install.lua 执行无网络测试。
 -- 设置 NVIM_POKEMON_TEST_DOWNLOAD=1 可在独立临时目录中验证实际下载安装。
 vim.opt.rtp:prepend(vim.fn.getcwd())
-local installer = require("config.pokemon_install")
+local installer = require("tools.pokemon_install")
 local cases = {
   { "Windows_NT", "x86_64", "windows_amd64.zip" },
   { "Windows_NT", "ARM64", "windows_arm64.zip" },

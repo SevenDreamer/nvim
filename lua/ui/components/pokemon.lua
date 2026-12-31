@@ -4,7 +4,7 @@ local M = {}
 local sprites = {}
 
 function M.section(compact)
-  local exe = require("config.pokemon_install").resolve()
+  local exe = require("tools.pokemon_install").resolve()
   if not exe then return {} end
   local key = compact and "compact" or "full"
   local sprite = sprites[key]

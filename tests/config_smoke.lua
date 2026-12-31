@@ -11,7 +11,8 @@ local function main()
   assert(vim.api.nvim_get_hl(0, {name = "Normal", link = false}).bg == tonumber(palette.base:sub(2), 16), "主题背景不符")
   local border = vim.api.nvim_get_hl(0, {name = "FloatBorder", link = false})
   assert(border.fg and border.fg ~= border.bg, "主题浮窗边框不可见")
-  for lhs, rhs in pairs({ ["<Space>e"] = "<cmd>edit .<cr>", ["<Space>w"] = "<cmd>write<cr>", ["<Space>q"] = "<cmd>quit<cr>" }) do
+  assert(vim.fn.maparg("<Space>e", "n", false, true).desc == "资源管理器")
+  for lhs, rhs in pairs({ ["<Space>w"] = "<cmd>write<cr>", ["<Space>q"] = "<cmd>quit<cr>" }) do
     assert(vim.fn.maparg(lhs, "n"):lower() == rhs, "快捷键改变：" .. lhs)
   end
   local config = require("lazy.core.config")
@@ -32,7 +33,7 @@ local function main()
     assert(not Snacks.config[key].enabled, "额外模块被开启：" .. key)
   end
 
-  local installer = require("config.pokemon_install")
+  local installer = require("tools.pokemon_install")
   local expected_tool = installer.path(vim.fn.stdpath("data") .. "/tools")
   if vim.env.NVIM_CI_FRESH == "1" then
     assert(expected_tool and vim.fn.executable(expected_tool) == 0, "验证必须使用全新数据目录")
@@ -89,7 +90,15 @@ local function main()
     if size[1] == 45 then assert(#dashboard.panes == 1 and not has_art(), "紧凑布局失败") end
     print("布局通过：" .. size[1] .. "x" .. size[2])
   end
-  print("配置启动、锁定插件、自动图案安装、颜色及动态布局均通过")
+  -- 首页 e 与普通模式 Space e 统一进入真实文件树。
+  assert(contents():find("资源管理器", 1, true), "首页资源管理器入口未显示")
+  vim.api.nvim_feedkeys("e", "mx", false)
+  assert(vim.wait(2000, function()
+    local picker = require("ui.workspace.explorer").current()
+    return picker and picker.list.win:valid() and vim.api.nvim_get_current_win() == picker.list.win.win
+  end, 20), "首页 e 未打开并聚焦资源管理器")
+  require("ui.workspace.explorer").close()
+  print("配置启动、锁定插件、自动图案安装、颜色、动态布局及首页入口均通过")
 end
 
 local ok, err = xpcall(main, debug.traceback)

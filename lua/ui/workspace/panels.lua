@@ -1,6 +1,7 @@
 -- 管理左右和底部窗口；左侧接入文件资源管理器。
 local M = {}
 local api = vim.api
+local windows = require("ui.workspace.windows")
 
 local panels = {
   left = { title = "左侧栏", opened = "", closed = "" },
@@ -28,7 +29,7 @@ end
 function M.toggle(side)
   local spec = assert(panels[side], "未知面板")
   if side == "left" then
-    local explorer = require("config.explorer")
+    local explorer = require("ui.workspace.explorer")
     if explorer.current() then
       explorer.close()
     elseif vim.o.columns < 45 then
@@ -55,15 +56,8 @@ function M.toggle(side)
     local cfg = { split = side == "bottom" and "below" or side, win = -1 }
     if side == "bottom" then
       -- 底栏跟随中央编辑窗口，而不是占用左右侧栏的宽度。
-      local editor = api.nvim_get_current_win()
-      if vim.w[editor].personal_panel_side or api.nvim_win_get_config(editor).relative ~= "" then
-        for _, candidate in ipairs(api.nvim_tabpage_list_wins(0)) do
-          if not vim.w[candidate].personal_panel_side and api.nvim_win_get_config(candidate).relative == "" then
-            editor = candidate
-            break
-          end
-        end
-      end
+      local editor = windows.editor()
+      if not editor then api.nvim_buf_delete(buf, { force = true }); return end
       cfg.win = editor
       cfg.height = math.max(4, math.min(9, math.floor(vim.o.lines * 0.24)))
     else
@@ -87,6 +81,14 @@ function M.toggle(side)
     vim.keymap.set("n", "q", function() M.toggle(side) end, { buffer = buf, silent = true, desc = "关闭面板" })
   end
   require("lualine").refresh({ place = { "tabline" }, force = true })
+end
+
+-- 直接进入资源管理器，不把入口当作开关；面板组仍使用 toggle。
+function M.focus_explorer()
+  local explorer = require("ui.workspace.explorer")
+  if not explorer.current() then M.toggle("left") end
+  local picker = explorer.current()
+  if picker and picker.list.win:valid() then picker:focus("list") end
 end
 
 -- 每个 Lualine 组件用真实点击事件调用面板开关，状态图标随窗口变化。
@@ -119,7 +121,7 @@ api.nvim_create_autocmd("QuitPre", {
   callback = function()
     local editor = api.nvim_get_current_win()
     local tab = api.nvim_get_current_tabpage()
-    if vim.w[editor].personal_panel_side or api.nvim_win_get_config(editor).relative ~= "" then return end
+    if not windows.is_editor(editor) then return end
     local opened = {}
     for _, win in ipairs(api.nvim_tabpage_list_wins(tab)) do
       local side = vim.w[win].personal_panel_side
@@ -129,14 +131,14 @@ api.nvim_create_autocmd("QuitPre", {
           win = win,
           size = side == "bottom" and api.nvim_win_get_height(win) or api.nvim_win_get_width(win),
         }
-      elseif win ~= editor and api.nvim_win_get_config(win).relative == "" then
+      elseif win ~= editor and windows.is_editor(win) then
         return -- 还有普通编辑窗口，保留布局。
       end
     end
     if #opened == 0 then return end
     for _, panel in ipairs(opened) do
       if panel.side == "left" then
-        if not require("config.explorer").close() and api.nvim_win_is_valid(panel.win) then
+        if not require("ui.workspace.explorer").close() and api.nvim_win_is_valid(panel.win) then
           api.nvim_win_close(panel.win, false)
         end
       else

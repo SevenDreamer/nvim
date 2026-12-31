@@ -1,6 +1,6 @@
 -- 验证浮窗布局、输入预览、焦点恢复与窄屏模式。
 local api = vim.api
-local ui = require("config.ai_ui")
+local ui = require("ui.workspace.ai_workspace")
 local function main()
   local original_win = api.nvim_get_current_win()
   local original_buf = api.nvim_get_current_buf()

@@ -1,6 +1,6 @@
 -- 真实 Snacks 资源管理器：文件树、目录展开、文件操作和现有面板集成。
 local a, uv = vim.api, vim.uv
-local panels = require("config.panels")
+local panels = require("ui.workspace.panels")
 local root = vim.fn.tempname()
 local function write(path)
   vim.fn.writefile({"test"}, vim.fs.joinpath(root, path))
@@ -9,11 +9,12 @@ local function run()
   vim.o.columns, vim.o.lines = 120, 40
   vim.fn.mkdir(vim.fs.joinpath(root, "folder"), "p")
   assert(vim.system({"git","init","-q",root}):wait().code==0, "临时 Git 仓库初始化失败")
-  write("a.txt"); write("folder/child.lua"); write(".hidden")
+  write("a.txt"); write("folder/child.lua"); write(".hidden"); write("ignored.txt")
+  vim.fn.writefile({"ignored.txt"}, vim.fs.joinpath(root, ".gitignore"))
   vim.cmd.edit({args={vim.fs.joinpath(root,"a.txt")}})
   local editor = a.nvim_get_current_win()
   a.nvim_feedkeys(" pl", "mx", false)
-  local p = assert(require("config.explorer").current(), "未启动 Snacks.explorer")
+  local p = assert(require("ui.workspace.explorer").current(), "未启动 Snacks.explorer")
   assert(p.opts.source=="explorer" and p.opts.tree and p.opts.watch and p.opts.git_status)
   assert(a.nvim_get_current_win()==editor and panels.is_open("left"))
   local function locate(name)
@@ -38,13 +39,16 @@ local function run()
     a.nvim_feedkeys(a.nvim_replace_termcodes(k,true,false,true),"mx",false)
   end
   wait_for("folder",true); wait_for("a.txt",true)
-  assert(not locate(".hidden") and not locate("child.lua"))
+  assert(p.opts.hidden and p.opts.ignored, "资源管理器默认应显示隐藏与忽略文件")
+  wait_for(".hidden",true); wait_for("ignored.txt",true)
+  assert(not locate("child.lua"))
   select("folder"); key("<CR>"); wait_for("child.lua",true)
   select("child.lua"); key("<CR>")
   assert(vim.wait(2000,function() return vim.fs.basename(a.nvim_buf_get_name(a.nvim_win_get_buf(editor)))=="child.lua" end,20))
   assert(a.nvim_get_current_win()==editor and panels.is_open("left"))
   select("folder"); key("h"); wait_for("child.lua",false)
-  key("H"); wait_for(".hidden",true); key("H"); wait_for(".hidden",false)
+  key("H"); wait_for(".hidden",false); key(" H"); wait_for(".hidden",true)
+  key(" I"); wait_for("ignored.txt",false); key("I"); wait_for("ignored.txt",true)
   write("new.txt"); key("u"); wait_for("new.txt",true)
   -- 通过真实按键检查创建文件；拦截交互输入只为提供测试文件名。
   select("a.txt")
@@ -57,7 +61,7 @@ local function run()
   select("created.txt")
   original = vim.ui.input
   vim.ui.input = function(_,cb) cb("renamed.txt") end
-  key("r")
+  key(" r") -- Leader 局部别名复用原生重命名动作。
   vim.ui.input = original
   assert(vim.wait(2000,function() return uv.fs_stat(vim.fs.joinpath(root,"renamed.txt"))~=nil end,20))
   assert(not uv.fs_stat(vim.fs.joinpath(root,"created.txt")))
@@ -74,8 +78,8 @@ local function run()
   local mappings = {}
   for _, m in ipairs(a.nvim_buf_get_keymap(p.list.win.buf, "n")) do mappings[m.lhs]=true end
   for _, k in ipairs({"a","r","d","c","m","y","p","u","H","I"}) do assert(mappings[k], "缺少快捷键 "..k) end
-  key("q")
-  assert(vim.wait(2000,function() return not panels.is_open("left") and not require("config.explorer").current() end,20))
+  key(" q") -- 文件树内关闭面板，不调用全局退出窗口。
+  assert(vim.wait(2000,function() return not panels.is_open("left") and not require("ui.workspace.explorer").current() end,20))
   assert(a.nvim_win_is_valid(editor))
   -- 文件扫描尚未完成时快速关闭再打开，不能残留分屏或出现异步错误。
   for i=1,12 do

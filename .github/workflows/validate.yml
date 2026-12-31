@@ -142,6 +142,10 @@ jobs:
         run: |
           nvim --headless -n init.lua "+lua dofile('tests/quick_open_smoke.lua')"
           if ($LASTEXITCODE -ne 0) { throw '快速文件与行号跳转校验失败' }
+          nvim --headless -n init.lua --cmd "let g:quick_open_test_no_backend=1" "+lua dofile('tests/quick_open_smoke.lua')"
+          if ($LASTEXITCODE -ne 0) { throw '无 fd/rg 时 Git 搜索回退失败' }
+          nvim --headless -n init.lua --cmd "let g:quick_open_test_native=1" "+lua dofile('tests/quick_open_smoke.lua')"
+          if ($LASTEXITCODE -ne 0) { throw '普通目录原生搜索回退失败' }
 
       - name: 验收指定行快捷键
         run: |

@@ -1,7 +1,7 @@
 -- 验证面板布局、顶部真实点击回调，以及 Which-key 分组和实际按键。
 local a = vim.api
 local lualine = require("lualine")
-local panels = require("config.panels")
+local panels = require("ui.workspace.panels")
 local sides = { "left", "bottom", "right" }
 local keys = { left = "l", bottom = "d", right = "r" }
 local orders = { {1,2,3}, {1,3,2}, {2,1,3}, {2,3,1}, {3,1,2}, {3,2,1} }

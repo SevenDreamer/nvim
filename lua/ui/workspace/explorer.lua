@@ -1,18 +1,17 @@
 -- 复用 Snacks 原生资源管理器，只负责与个人布局的桥接。
 local M = {}
 local api = vim.api
-
-function M.editor_win()
-  local wins = { api.nvim_get_current_win(), vim.fn.win_getid(vim.fn.winnr("#")) }
-  vim.list_extend(wins, api.nvim_tabpage_list_wins(0))
-  for _, win in ipairs(wins) do
-    if api.nvim_win_is_valid(win) and not vim.w[win].personal_panel_side
-      and api.nvim_win_get_config(win).relative == "" then return win end
-  end
-end
+local windows = require("ui.workspace.windows")
 
 function M.current()
   return Snacks.picker.get({ source = "explorer" })[1]
+end
+
+-- 使用实际 Picker 状态，原生单键和 Leader 别名切换时图标自然同步。
+function M.filter_icon(field)
+  local p = M.current()
+  local enabled = p and p.opts[field] == true
+  return { icon = enabled and "󰔡" or "󰔢", hl = enabled and "Title" or "Comment" }
 end
 
 local function refresh()
@@ -22,7 +21,7 @@ local function refresh()
 end
 
 function M.open(width)
-  local editor = M.editor_win()
+  local editor = windows.editor()
   if not editor then return end
   local picker
   api.nvim_win_call(editor, function()
@@ -39,7 +38,24 @@ function M.open(width)
       enter = false,
       find = false, -- 分屏先显示，下一轮事件再启动文件扫描。
       -- 侧栏仅展示文件树，禁用在列表中打开搜索输入的默认键。
-      win = { list = { keys = { i = false } } },
+      -- Leader 别名只存在于文件树缓冲区；原生文件操作键继续可用。
+      -- p 已是全局面板组，局部粘贴使用 v，避免抢占全局快捷键。
+      win = { list = { keys = {
+        i = false,
+        ["<leader>a"] = { "explorer_add", desc = "新建文件/目录" },
+        ["<leader>r"] = { "explorer_rename", desc = "重命名" },
+        ["<leader>d"] = { "explorer_del", desc = "删除文件" },
+        ["<leader>c"] = { "explorer_copy", desc = "复制文件" },
+        ["<leader>m"] = { "explorer_move", desc = "移动文件" },
+        ["<leader>y"] = { "explorer_yank", desc = "复制路径" },
+        ["<leader>v"] = { "explorer_paste", desc = "粘贴文件" },
+        ["<leader>u"] = { "explorer_update", desc = "刷新文件树" },
+        ["<leader>H"] = { "toggle_hidden", desc = "切换隐藏文件" },
+        ["<leader>I"] = { "toggle_ignored", desc = "切换忽略文件" },
+        ["<leader>Z"] = { "explorer_close_all", desc = "折叠全部目录" },
+        ["<leader>/"] = { "picker_grep", desc = "搜索目录内容" },
+        ["<leader>q"] = { "cancel", desc = "关闭资源管理器" },
+      } } },
       layout = {
         preview = false,
         hidden = { "input" },

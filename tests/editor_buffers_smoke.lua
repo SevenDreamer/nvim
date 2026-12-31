@@ -1,7 +1,7 @@
 -- 真实 tabline 渲染：隐藏临时浮窗、侧栏、命令历史，保留编辑文件与真实未命名缓冲区。
 local a = vim.api
 local ll = require("lualine")
-local panels = require("config.panels")
+local panels = require("ui.workspace.panels")
 local function guard(fn)
   return function()
     local ok, err = xpcall(fn, debug.traceback)
@@ -24,7 +24,7 @@ vim.defer_fn(guard(function()
   local keymaps = vim.fn.bufadd("lua/config/keymaps.lua")
   vim.bo[keymaps].buflisted = true
   files_only()
-  require("config.goto_line").open()
+  require("ui.pickers.goto_line").open()
   vim.defer_fn(guard(function()
     assert(vim.bo.filetype == "personal_goto_line" and not vim.bo.buflisted)
     files_only()

@@ -7,7 +7,9 @@
 ## 配置规范
 
 - 使用 Lua，配置注释、用户界面和面向使用者的文档优先使用简体中文。
-- init.lua 只负责加载顺序；编辑器选项在 lua/config/options.lua，快捷键在 lua/config/keymaps.lua，其他基础能力在 lua/config/，插件声明在 lua/plugins/ 中按功能拆分。
+- init.lua 只负责加载顺序；lua/config/ 放编辑器原生选项、全局键位和插件管理，lua/plugins/ 按插件保存声明与配置。
+- 独立 UI 放 lua/ui/：workspace/ 管理分屏与工具，pickers/ 管理选择器和跳转窗口，components/ 放可复用渲染组件；首页、主题及快捷键提示有自己的模块。不为单一简单函数创建过多文件。
+- 外部工具安装和校验放 lua/tools/，避免与 UI 耦合；Lualine 按插件约定自动加载的适配组件保留在 lua/lualine/components/。测试在 tests/。
 - 只启用实际需要的模块。新增依赖或明显改变键位、主题、默认行为前先确认需求。
 - 使用 vim.fn.stdpath()、vim.uv 和 vim.system()；不硬编码个人目录、用户名或机器名称。兼容 Windows、macOS 和 Linux。
 - 外部可选工具锁定官方发布版本和 SHA-256；只在确实需要时自动安装。下载、校验失败不得阻塞启动或覆盖已有配置。

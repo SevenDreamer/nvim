@@ -47,12 +47,63 @@ local function confirm(picker, _, action)
   require("snacks.picker.actions").jump(picker, nil, action or {})
 end
 
+-- Windows 自带的 find.exe 不是 POSIX find。没有 fd/rg 时不用它，
+-- Git 项目复用 Snacks 的 Git 文件源；普通目录使用原生异步遍历。
+local function native_files(opts, ctx)
+  local root = ctx.filter.cwd
+  return function(cb)
+    local yield = require("snacks.picker.util.async").yielder(1)
+    local stack = { "" }
+    while #stack > 0 do
+      local dir = table.remove(stack)
+      local scan = vim.uv.fs_scandir(vim.fs.joinpath(root, dir))
+      if scan then
+        while true do
+          local name, kind = vim.uv.fs_scandir_next(scan)
+          if not name then break end
+          if name:sub(1, 1) ~= "." then
+            local relative = dir == "" and name or dir .. "/" .. name
+            if kind == "directory" then
+              stack[#stack + 1] = relative
+            elseif kind == "file" or kind == "link" then
+              cb({ text = relative, file = relative, cwd = root })
+            end
+          end
+          yield()
+        end
+      end
+    end
+  end
+end
+
+local function file_finder(root)
+  if vim.fn.executable("fd") == 1 or vim.fn.executable("fdfind") == 1 or vim.fn.executable("rg") == 1 then
+    return "files"
+  end
+  if vim.fn.executable("git") == 1 and vim.fs.root(root, ".git") then
+    return "git_files"
+  end
+  return native_files
+end
+
 function M.open()
   local name = api.nvim_buf_get_name(0)
   local cwd = name ~= "" and vim.fs.root(name, ".git") or nil
+  cwd = cwd or vim.fn.getcwd()
+  local finder = file_finder(cwd)
   return Snacks.picker.files({
     title = "快速跳转",
-    cwd = cwd or vim.fn.getcwd(),
+    cwd = cwd,
+    finder = finder,
+    untracked = true,
+    -- Git 索引仍包含工作区中已删除的路径；与 fd/rg 一样仅显示实际文件。
+    transform = finder == "git_files" and function(item, ctx)
+      if not ctx.picker.opts.hidden and (item.file:match("^%.") or item.file:match("/%.")) then
+        return false
+      end
+      local stat = vim.uv.fs_lstat(vim.fs.joinpath(item.cwd or cwd, item.file))
+      return stat ~= nil and (stat.type == "file" or stat.type == "link")
+    end or nil,
     prompt = "查找  ",
     layout = { preset = "vscode", layout = { width = 0.65, min_width = 24, max_width = 100 } },
     matcher = { fuzzy = true, file_pos = false },

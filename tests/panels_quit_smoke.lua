@@ -1,6 +1,6 @@
 -- 使用真实的 :q / :q! 验证最后普通编辑器退出、分屏、标签页和未保存保护。
 local a = vim.api
-local p = require("config.panels")
+local p = require("ui.workspace.panels")
 local function run()
   vim.o.columns, vim.o.lines = 120, 40
   local function open_all()
@@ -15,7 +15,7 @@ local function run()
   local editor = a.nvim_get_current_win()
   open_all()
   -- 从侧栏执行 :q 只关闭侧栏，不关闭编辑器。
-  require("config.explorer").current():focus("list")
+  require("ui.workspace.explorer").current():focus("list")
   vim.cmd.quit()
   assert(vim.wait(2000, function() return not p.is_open("left") end, 20) and a.nvim_win_is_valid(editor) and p.is_open("right"))
   a.nvim_set_current_win(editor)

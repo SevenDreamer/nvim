@@ -1,6 +1,6 @@
 -- 检查真实分屏尺寸、Tabline 对齐、纯文件树和全局状态栏，不仅检查字符串配置。
 local a = vim.api
-local panels = require("config.panels")
+local panels = require("ui.workspace.panels")
 local ll = require("lualine")
 local function tabline()
   ll.refresh({place={"tabline"},force=true})
@@ -10,13 +10,13 @@ local function run()
   vim.o.columns, vim.o.lines = 120, 40
   local editor = a.nvim_get_current_win()
   local function check()
-    local p = assert(require("config.explorer").current())
+    local p = assert(require("ui.workspace.explorer").current())
     local root, input, list = p.layout.root.win,p.input.win.win,p.list.win.win
     local pos = a.nvim_win_get_position(editor)
     local rpos = a.nvim_win_get_position(root)
     local lpos = a.nvim_win_get_position(list)
     assert(vim.o.laststatus==3 and not vim.o.ruler,"应使用全局状态栏")
-    assert(pos[2]==a.nvim_win_get_width(root)+1 and require("config.tabline_layout").offset()==pos[2],"Tabline 偏移与实际编辑区不符")
+    assert(pos[2]==a.nvim_win_get_width(root)+1 and require("ui.components.tabline").offset()==pos[2],"Tabline 偏移与实际编辑区不符")
     local line=tabline()
     local name_at=assert(line:find("init.lua",1,true),line)
     local before=vim.fn.strdisplaywidth(line:sub(1,name_at-1))
@@ -29,7 +29,7 @@ local function run()
     return p, root
   end
   panels.toggle("left")
-  assert(vim.wait(2000,function() local p=require("config.explorer").current();return p and p.list:count()>0 and not p:is_active() end,20))
+  assert(vim.wait(2000,function() local p=require("ui.workspace.explorer").current();return p and p.list:count()>0 and not p:is_active() end,20))
   local p, root=check()
   p:focus("list")
   ll.refresh({place={"statusline"},force=true})
@@ -45,7 +45,7 @@ local function run()
   check()
   panels.toggle("bottom");panels.toggle("right");panels.toggle("left")
   local current=tabline()
-  assert(not current:find("资源管理器",1,true) and require("config.tabline_layout").offset()==0)
+  assert(not current:find("资源管理器",1,true) and require("ui.components.tabline").offset()==0)
   vim.o.columns=60
   panels.toggle("left")
   vim.wait(200)
