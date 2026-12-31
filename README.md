@@ -29,7 +29,8 @@
   - workspace/：三面板布局、文件资源管理器、AI 工作台与公共窗口判断。
   - pickers/：行号跳转、模糊文件查找。
   - components/：顶部标签布局、宝可梦图案等可复用组件。
-- lua/tools/：独立工具安装和校验，不耦合界面。
+- lua/tools/：独立工具安装、解析和校验，不耦合界面。
+- lua/ai/：模型与 Agent 会话连接层，与 UI 分离。
 - lua/lualine/components/：Lualine 自动加载的自定义适配组件。
 - tests/：真实 Neovim 行为与跨平台回归测试。
 
@@ -119,10 +120,13 @@ vim.g.pokemon_auto_install = false
 
 删除优先使用系统回收站（可用时），否则为永久删除，请核对确认提示。
 
-## AI 工作台界面预览
+## AI 工作台（Codex ACP）
 
-运行 `:AIWorkspace` 打开/关闭基于 Snacks.win 和 Snacks.layout 的本地界面原型。宽屏显示对话、输入、模型设置、会话列表；狭窄窗口重新打开时显示对话和输入。Tab/Shift-Tab 切换区域；输入区 Ctrl-s（或普通模式 Enter）提交本地预览；普通模式 q/Esc 关闭并恢复之前的窗口。
-当前没有连接任何模型，不读取项目文件、不发送请求、不存储聊天。模型设置和会话列表仅为界面示例。未额外引入 UI 插件。
+运行 `:AIWorkspace` 打开/关闭基于 Snacks.win 和 Snacks.layout 的四区对话工作台；狭窄窗口重新打开时只显示对话和输入。AgentSDK.nvim 锁定 v0.2.2，首次使用时通过 Codex ACP 接入 ChatGPT 账号。Tab/Shift-Tab 切换区域；输入区 Ctrl-s（或普通模式 Enter）发送，Ctrl-c 停止；模型设置 l 先连接、m 选择账号提供的模型；会话区 n 新建对话。普通模式 q/Esc 关闭并终止当前连接，恢复编辑窗口。历史会话列表暂未接入。
+
+在 PC4 已验证的版本为 Codex ACP 2.18.0 + Codex CLI 0.180.0。Windows x64 可在仓库根目录运行 & .\tools\install-codex-acp.ps1，将固定版本、校验通过的便携 Node 和 Codex ACP 安装到 Neovim 数据目录，不修改系统 PATH；其他系统可自行用 npm 安装 `@agentclientprotocol/codex-acp@2.18.0` 并确保可执行文件位于 PATH，或设置 `vim.g.personal_codex_acp_command` 为实际启动命令的字符串数组。未安装 ACP 时只提示，不自动下载。运行 `:AICodexLogin` 使用官方浏览器授权，认证目录位于 Neovim 数据目录 ai/codex-home，不复制桌面 Codex 凭据、不提交密钥。
+
+默认只读模式，拒绝工具权限升级，不自动附加编辑缓冲区；Codex 仍具备读取文件的能力，不应在敏感项目中发送私密内容。打开界面不发送模型请求；只在用户发送后调用模型，会消耗 ChatGPT/Codex 额度。测试使用 AgentSDK 脚本适配器，不需要账号或网络。
 
 ## 路线图与测试
 

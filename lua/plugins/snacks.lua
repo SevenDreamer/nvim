@@ -3,9 +3,12 @@ return {
   priority = 1000,
   lazy = false,
   init = function()
+    vim.api.nvim_create_user_command("AICodexLogin", function()
+      require("tools.codex_acp").login()
+    end, { desc = "登录 Codex ChatGPT 账号" })
     vim.api.nvim_create_user_command("AIWorkspace", function()
       require("ui.workspace.ai_workspace").toggle()
-    end, { desc = "AI 工作台界面预览" })
+    end, { desc = "AI 工作台" })
   end,
   opts = {
     picker = {
